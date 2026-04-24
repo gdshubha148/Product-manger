@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Product Manager</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface2: #f1f5f9;
+  --border: #e2e8f0;
+
+  --accent: #0ea5a4;
+  --accent2: #10b981;
+
+  --text: #0f172a;
+  --muted: #64748b;
+
+  --font: 'Syne', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* NAVBAR */
+.navbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:40px;
+}
+
+nav a {
+  margin:0 10px;
+  text-decoration:none;
+  color:var(--muted);
+}
+
+.logo {
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+/* HERO */
+.hero {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  align-items:center;
+  margin-bottom:50px;
+}
+
+.hero h1 {
+  font-size:42px;
+  font-weight:800;
+}
+
+.hero p {
+  margin:15px 0;
+  color:var(--muted);
+}
+
+.hero img {
+  width:100%;
+  border-radius:16px;
+}
+
+.hero-buttons {
+  display:flex;
+  gap:10px;
+}
+
+/* BUTTONS */
+.btn {
+  padding:12px 20px;
+  border:none;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color:white;
+}
+
+.btn-outline {
+  border:2px solid var(--accent);
+  background:transparent;
+  color:var(--accent);
+}
+
+/* STATS */
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  margin-bottom:40px;
+}
+
+.stat-card {
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 10px 20px rgba(0,0,0,0.05);
+}
+
+.stat-value {
+  font-size:28px;
+  color:var(--accent);
+}
+
+/* LAYOUT */
+.layout {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+}
+
+/* PANEL */
+.panel {
+  background:white;
+  border-radius:16px;
+  padding:20px;
+  border:1px solid var(--border);
+}
+
+input {
+  width:100%;
+  padding:10px;
+  margin-bottom:15px;
+  border:1px solid var(--border);
+  border-radius:8px;
+}
+
+/* TABLE */
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td {
+  padding:10px;
+  text-align:left;
+}
+
+thead {
+  background:var(--surface2);
+}
+
+.actions button {
+  margin-right:5px;
+}
+
+/* TOAST */
+.toast {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:black;
+  color:white;
+  padding:10px 15px;
+  border-radius:8px;
+  opacity:0;
+  transition:0.3s;
+}
+.toast.show { opacity:1; }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="logo">
+      📊 <strong>Product Management</strong>
+    </div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Features</a>
+    </nav>
+    <button class="btn btn-primary">Get Started</button>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <h1>Seamless Product Management for Modern Businesses</h1>
+      <p>Manage inventory with real-time analytics and CRUD operations.</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary">Start Managing</button>
+        <button class="btn btn-outline">View Features</button>
+      </div>
+    </div>
+    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71"/>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div>Total Products</div>
+      <div id="statTotal" class="stat-value">—</div>
+    </div>
+    <div class="stat-card">
+      <div>Highest Price</div>
+      <div id="statMax" class="stat-value">—</div>
+    </div>
+    <div class="stat-card">
+      <div>Average Price</div>
+      <div id="statAvg" class="stat-value">—</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="layout">
+
+    <!-- FORM -->
+    <div class="panel">
+      <h3>Add Product</h3>
+      <input type="hidden" id="productId"/>
+
+      <input id="productName" placeholder="Product Name"/>
+      <input id="productPrice" type="number" placeholder="Price"/>
+
+      <button class="btn btn-primary" onclick="submitForm()">Add Product</button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="panel">
+      <h3>Product Inventory</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Price</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="productTable"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = 'http://localhost:8081/products';
+
+async function loadProducts() {
+  const res = await fetch(API);
+  const data = await res.json();
+  renderTable(data);
+  updateStats(data);
+}
+
+function renderTable(products) {
+  const tbody = document.getElementById('productTable');
+  tbody.innerHTML = products.map(p => `
+    <tr>
+      <td>${p.id}</td>
+      <td>${p.name}</td>
+      <td>$${p.price}</td>
+      <td class="actions">
+        <button onclick="editProduct(${p.id}, '${p.name}', ${p.price})">Edit</button>
+        <button onclick="deleteProduct(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateStats(products) {
+  document.getElementById('statTotal').textContent = products.length;
+  if(products.length === 0) return;
+
+  const prices = products.map(p=>p.price);
+  document.getElementById('statMax').textContent = Math.max(...prices);
+  document.getElementById('statAvg').textContent =
+    (prices.reduce((a,b)=>a+b,0)/prices.length).toFixed(2);
+}
+
+async function submitForm() {
+  const id = document.getElementById('productId').value;
+  const name = document.getElementById('productName').value;
+  const price = document.getElementById('productPrice').value;
+
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API}/${id}` : API;
+
+  await fetch(url,{
+    method,
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name, price})
+  });
+
+  loadProducts();
+}
+
+function editProduct(id,name,price){
+  document.getElementById('productId').value=id;
+  document.getElementById('productName').value=name;
+  document.getElementById('productPrice').value=price;
+}
+
+async function deleteProduct(id){
+  await fetch(`${API}/${id}`,{method:'DELETE'});
+  loadProducts();
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
